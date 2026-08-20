@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: 248 250 252;
+    --surface: 255 255 255;
+    --surface-2: 248 250 252;
+    --surface-3: 241 245 249;
+    --edge: 226 232 240;
+    --main: 30 41 59;
+    --muted: 100 116 139;
+    --accent: 59 130 246;
+    --accent-soft: 239 246 255;
+    --bubble: 241 245 249;
+    --bubble-mine: 37 99 235;
+    --danger: 239 68 68;
+    --success: 16 185 129;
+  }
+  .dark {
+    --bg: 10 14 20;
+    --surface: 15 20 27;
+    --surface-2: 21 28 37;
+    --surface-3: 30 39 51;
+    --edge: 27 36 48;
+    --main: 230 237 243;
+    --muted: 139 152 165;
+    --accent: 47 129 247;
+    --accent-soft: 16 34 62;
+    --bubble: 23 30 39;
+    --bubble-mine: 47 129 247;
+    --danger: 239 68 68;
+    --success: 34 197 94;
+  }
+
+  * {
+    border-color: rgb(var(--edge) / 1);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    @apply antialiased;
+    color: rgb(var(--main) / 1);
+    background: rgb(var(--bg) / 1);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--muted) / 0.25);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--muted) / 0.45);
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-edge bg-surface shadow-soft;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-b from-accent to-accent/85 text-white shadow-soft hover:brightness-110 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-surface-3 hover:text-main;
+  }
+  .btn-outline {
+    @apply btn border border-edge bg-surface text-main hover:border-accent/40 hover:bg-surface-2;
+  }
+  .input {
+    @apply w-full rounded-xl border border-edge bg-surface-2 px-3.5 py-2.5 text-sm text-main transition placeholder:text-muted/70 focus:border-accent focus:bg-surface focus:ring-2 focus:ring-accent/25 focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .app-gradient {
+    background:
+      radial-gradient(1200px 500px at 100% -10%, rgb(var(--accent) / 0.12), transparent 60%),
+      radial-gradient(900px 400px at -10% 110%, rgb(var(--accent) / 0.08), transparent 55%);
+  }
+  .workspace-gradient {
+    background:
+      radial-gradient(900px 400px at 80% -5%, rgb(var(--accent) / 0.08), transparent 55%),
+      rgb(var(--bg) / 1);
+  }
+  .stat-card {
+    @apply rounded-2xl border border-edge bg-surface p-4 shadow-soft transition hover:shadow-lift;
+  }
+  .widget-card {
+    @apply flex flex-col rounded-2xl border border-edge bg-surface shadow-soft overflow-hidden;
+  }
+  .widget-header {
+    @apply flex items-center justify-between border-b border-edge px-4 py-3;
+  }
+  .nav-item {
+    @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors;
+  }
+  .nav-item-active {
+    @apply nav-item bg-accent-soft text-accent;
+  }
+  .nav-item-inactive {
+    @apply nav-item text-muted hover:bg-surface-3 hover:text-main;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .workspace-chat-bg {
+    background:
+      radial-gradient(1200px 420px at 50% -10%, rgb(var(--accent) / 0.09), transparent 60%),
+      radial-gradient(700px 300px at 100% 110%, rgb(var(--accent) / 0.06), transparent 55%),
+      linear-gradient(rgb(var(--bg) / 0.55), rgb(var(--bg) / 0.55)),
+      repeating-linear-gradient(0deg, rgb(var(--edge) / 0.5) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(90deg, rgb(var(--edge) / 0.5) 0 1px, transparent 1px 24px);
+  }
+}
