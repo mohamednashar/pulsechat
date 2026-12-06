@@ -10,8 +10,8 @@ import { Input, Field } from '../ui/Input';
 import { useWorkspaceStore } from '../../lib/stores/workspaceStore';
 import { useAuthStore } from '../../lib/stores/authStore';
 import { toast } from '../ui/Toast';
-import { formatLastSeen } from '../../lib/utils';
-import { cn } from '../../lib/utils';
+import { formatLastSeen, cn } from '../../lib/utils';
+import { api } from '../../lib/api';
 import { EmptyState } from '../ui/EmptyState';
 import ConfirmDialog from '../ui/ConfirmDialog';
 
@@ -39,8 +39,7 @@ export default function MembersPanel() {
     const t = setTimeout(async () => {
       if (!open || !query.trim()) return setResults([]);
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/users/search?q=${encodeURIComponent(query)}`, { credentials: 'include' });
-        const data = await res.json();
+        const data = await api.get(`/users/search?q=${encodeURIComponent(query)}`);
         setResults(data.users || []);
       } catch {}
     }, 250);

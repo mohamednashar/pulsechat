@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import { Check, CheckCheck, Pencil, Trash2, Reply, Smile, MoreVertical, Download, FileText, Image as ImageIcon, CircleCheckBig, Star, Forward, Globe, Bell, BarChart3, PhoneCall, PhoneMissed, X } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import Menu, { MenuItem, MenuSeparator } from '../ui/Menu';
@@ -100,6 +100,8 @@ export default memo(function MessageBubble({
   const user = useAuthStore((s) => s.user);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [readByOpen, setReadByOpen] = useState(false);
+  const [swipeX, setSwipeX] = useState(0);
+  const swipeRef = useRef({ startX: 0, tracking: false, swiped: false });
   const isWorkspace = variant === 'workspace' || conversation?.type === 'workspace';
 
   if (message.deleted) {
@@ -125,7 +127,7 @@ export default memo(function MessageBubble({
   const mine = message.mine;
   const otherCount = conversation?.participants?.filter((p) => p.user.id !== user.id).length || 0;
   const reactions = groupReactions(message.reactions || []);
-  const myReaction = (message.reactions || []).find((r) => String(r.user) === String(user.id))?.emoji;
+  const myReactions = new Set((message.reactions || []).filter((r) => String(r.user) === String(user.id)).map((r) => r.emoji));
 
   const actions = (
     <div className="flex items-center gap-0.5">
@@ -169,8 +171,40 @@ export default memo(function MessageBubble({
     </div>
   );
 
+  const handlePointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    swipeRef.current = { startX: e.clientX, tracking: true, swiped: false };
+  };
+  const handlePointerMove = (e) => {
+    if (!swipeRef.current.tracking) return;
+    const dx = e.clientX - swipeRef.current.startX;
+    if (dx > 50 && !swipeRef.current.swiped) {
+      swipeRef.current.swiped = true;
+      setSwipeX(50);
+      onReply?.();
+      setTimeout(() => setSwipeX(0), 150);
+    }
+    if (dx > 0) setSwipeX(Math.min(dx * 0.5, 60));
+  };
+  const handlePointerUp = () => {
+    swipeRef.current.tracking = false;
+    setSwipeX(0);
+  };
+
   return (
-    <div className={cn('group relative flex gap-2.5 px-3 py-0.5', mine && !isWorkspace ? 'flex-row-reverse' : 'flex-row', focusHighlight && 'rounded-xl bg-accent/10')}>
+    <div
+      className={cn('group relative flex gap-2.5 px-3 py-0.5', mine && !isWorkspace ? 'flex-row-reverse' : 'flex-row', focusHighlight && 'rounded-xl bg-accent/10')}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      style={{ transform: swipeX ? `translateX(${swipeX * 0.3}px)` : undefined, transition: swipeX ? 'none' : 'transform 0.15s ease' }}
+    >
+      {swipeX > 5 && (
+        <div className="absolute -left-1 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-accent/20 text-accent transition-opacity">
+          <Reply size={14} />
+        </div>
+      )}
       {(showSender && !mine) || isWorkspace ? (
         <button onClick={() => onOpenUser?.(message.sender)} className="mt-1 shrink-0 cursor-pointer rounded-full transition hover:opacity-80">
           <Avatar user={message.sender} size={30} />
@@ -259,7 +293,7 @@ export default memo(function MessageBubble({
         {reactions.length > 0 && (
           <div className={cn('mt-0.5 flex flex-wrap gap-1', mine ? 'justify-end' : 'justify-start')}>
             {reactions.map(([emoji, usersList]) => {
-              const reacted = myReaction === emoji;
+              const reacted = myReactions.has(emoji);
               return (
                 <button
                   key={emoji}
@@ -275,7 +309,7 @@ export default memo(function MessageBubble({
         )}
       </div>
 
-      {pickerOpen && <EmojiPicker onPick={(e) => { setPickerOpen(false); if (e) onReact(e); }} className={mine ? 'right-0 top-0' : 'left-0 top-0'} />}
+      {pickerOpen && <EmojiPicker onPick={(e) => { if (e) onReact(e); setPickerOpen(false); }} onClose={() => setPickerOpen(false)} className={mine ? 'right-0 top-0' : 'left-0 top-0'} />}
     </div>
   );
 });

@@ -1,5 +1,4 @@
-import { avatarColor, initials } from '../../lib/utils';
-import { cn } from '../../lib/utils';
+import { avatarColor, initials, fileURL, cn } from '../../lib/utils';
 
 function Cell({ user, w, h, rounded }) {
   const name = user?.name || '?';
@@ -10,7 +9,7 @@ function Cell({ user, w, h, rounded }) {
       {avatarId ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/files/${avatarId}`}
+          src={fileURL(avatarId)}
           alt={name}
           className="h-full w-full object-cover"
           style={{ borderRadius: rounded }}

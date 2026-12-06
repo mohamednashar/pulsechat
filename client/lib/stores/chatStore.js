@@ -3,6 +3,7 @@ import { api } from '../api';
 import { getSocket } from '../socket';
 import { useAuthStore } from './authStore';
 import { callSummary } from '../utils';
+import { playMessageSound, showBrowserNotification } from '../notifSounds';
 
 function withMine(message) {
   const user = useAuthStore.getState().user;
@@ -73,6 +74,7 @@ export const useChatStore = create((set, get) => ({
       const { activeConversationId, messages, conversations } = get();
       const isActive = activeConversationId === message.conversationId;
       const isLoaded = Array.isArray(messages[message.conversationId]);
+      const own = String(message.sender.id) === String(useAuthStore.getState().user?.id);
 
       if (isLoaded || isActive) {
         set((s) => ({
@@ -82,7 +84,6 @@ export const useChatStore = create((set, get) => ({
 
       const conv = conversations.find((c) => c.id === message.conversationId);
       if (conv) {
-        const own = String(message.sender.id) === String(useAuthStore.getState().user?.id);
         const preview =
           message.text ||
           (message.type === 'poll' ? '📊 Poll' : message.type === 'image' ? '📷 Image' : message.type === 'voice' ? '🎤 Voice message' : message.type === 'call' ? callSummary(message.call) : '📎 Attachment');
@@ -102,6 +103,15 @@ export const useChatStore = create((set, get) => ({
         get().markRead(message.conversationId);
       }
       get().computeUnread();
+
+      if (!own) {
+        if (!isActive) {
+          playMessageSound();
+          const convName = conv?.name || message.sender?.name || 'Chat';
+          const preview = message.text?.slice(0, 80) || (message.type === 'image' ? '📷 Image' : message.type === 'voice' ? '🎤 Voice' : '📎 Attachment');
+          showBrowserNotification(convName, `${message.sender?.name || 'Someone'}: ${preview}`);
+        }
+      }
     });
 
     socket.on('message:updated', (raw) => {

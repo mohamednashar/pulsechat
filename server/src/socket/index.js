@@ -2,7 +2,7 @@ import { Server } from 'socket.io';
 import { User } from '../models/User.js';
 import { Conversation } from '../models/Conversation.js';
 import { verifyToken, cookieName } from '../utils/jwt.js';
-import { env } from '../config/env.js';
+import { corsOrigin } from '../config/env.js';
 import * as messageService from '../services/messages.js';
 const { recordCallMessage } = messageService;
 let io = null;
@@ -51,7 +51,7 @@ function authSocket(socket) {
 export function setupSocket(httpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: env.clientUrl,
+      origin: corsOrigin,
       credentials: true,
     },
     // WebSocket-only transport: with HTTP long-polling, a closed tab is only

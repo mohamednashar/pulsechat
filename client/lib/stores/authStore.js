@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { api } from '../api';
+import { api, setAuthToken } from '../api';
 import { connectSocket, getSocket, disconnectSocket } from '../socket';
 
 export const useAuthStore = create((set, get) => ({
@@ -15,19 +15,22 @@ export const useAuthStore = create((set, get) => ({
       getSocket().connect();
       return user;
     } catch {
+      setAuthToken(null);
       set({ user: null, loading: false });
       return null;
     }
   },
   login: async (email, password) => {
-    const { user } = await api.post('/auth/login', { email, password });
+    const { user, token } = await api.post('/auth/login', { email, password });
+    if (token) setAuthToken(token);
     set({ user });
     connectSocket();
     getSocket().connect();
     return user;
   },
   register: async (name, username, email, password) => {
-    const { user } = await api.post('/auth/register', { name, username, email, password });
+    const { user, token } = await api.post('/auth/register', { name, username, email, password });
+    if (token) setAuthToken(token);
     set({ user });
     connectSocket();
     getSocket().connect();
@@ -42,6 +45,7 @@ export const useAuthStore = create((set, get) => ({
     try {
       await api.post('/auth/logout');
     } catch {}
+    setAuthToken(null);
     disconnectSocket();
     set({ user: null });
   },

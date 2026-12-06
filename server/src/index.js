@@ -3,7 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { connectDB } from './config/db.js';
-import { env } from './config/env.js';
+import { env, corsOrigin } from './config/env.js';
 import { setupSocket } from './socket/index.js';
 import { User } from './models/User.js';
 import { notFound, errorHandler } from './middleware/error.js';
@@ -20,11 +20,12 @@ import scheduledRoutes from './routes/scheduledRoutes.js';
 import { startScheduler } from './services/scheduler.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: corsOrigin,
     credentials: true,
   })
 );

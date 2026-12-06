@@ -1,9 +1,18 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '../../lib/utils';
 
 export default function Menu({ trigger, children, align = 'right', width = 'w-56', className }) {
   const [open, setOpen] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const ref = useRef(null);
+  const menuRef = useRef(null);
+
+  const updatePosition = useCallback(() => {
+    if (!menuRef.current) return;
+    const rect = menuRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.top;
+    setFlipped(spaceBelow < rect.height + 8);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -13,19 +22,24 @@ export default function Menu({ trigger, children, align = 'right', width = 'w-56
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', onDoc);
     document.addEventListener('keydown', onKey);
+    requestAnimationFrame(updatePosition);
+    window.addEventListener('resize', updatePosition);
     return () => {
       document.removeEventListener('mousedown', onDoc);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', updatePosition);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   return (
     <div ref={ref} className="relative">
       <div onClick={() => setOpen((o) => !o)}>{trigger}</div>
       {open && (
         <div
+          ref={menuRef}
           className={cn(
-            'card absolute z-40 mt-1.5 overflow-hidden bg-surface p-1.5 animate-pop shadow-lift',
+            'card absolute z-40 overflow-hidden bg-surface p-1.5 animate-pop shadow-lift',
+            flipped ? 'mb-1.5 bottom-full' : 'mt-1.5 top-full',
             align === 'right' ? 'right-0' : 'left-0',
             width,
             className

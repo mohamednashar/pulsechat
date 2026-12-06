@@ -21,6 +21,9 @@ export default function Providers({ children }) {
         workspaceInit();
         notifInit();
         useNotificationStore.getState().fetch();
+        if ('Notification' in window && Notification.permission === 'default') {
+          setTimeout(() => Notification.requestPermission(), 3000);
+        }
       }
     });
   }, [bootstrap, chatInit, workspaceInit, notifInit]);

@@ -11,15 +11,24 @@ export function verifyToken(token) {
 
 export const cookieName = 'pulsechat_token';
 
+function cookieOptions() {
+  const isCrossSite =
+    process.env.NODE_ENV === 'production' ||
+    env.clientUrls.some((u) => u.startsWith('https://'));
+  return {
+    httpOnly: true,
+    secure: isCrossSite,
+    sameSite: isCrossSite ? 'none' : 'lax',
+  };
+}
+
 export function setAuthCookie(res, token) {
   res.cookie(cookieName, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    ...cookieOptions(),
     maxAge: 30 * 24 * 60 * 60 * 1000,
   });
 }
 
 export function clearAuthCookie(res) {
-  res.clearCookie(cookieName);
+  res.clearCookie(cookieName, cookieOptions());
 }

@@ -1,13 +1,20 @@
 import { io } from 'socket.io-client';
+import { API_URL } from './utils';
+import { getAuthToken } from './api';
 
 let socket = null;
 
+function resolveSocketUrl() {
+  return process.env.NEXT_PUBLIC_SOCKET_URL || API_URL.replace(/\/api\/?$/, '');
+}
+
 export function connectSocket() {
   if (socket) return socket;
-  socket = io(process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5000', {
+  socket = io(resolveSocketUrl(), {
     withCredentials: true,
     autoConnect: false,
     transports: ['websocket'],
+    auth: (cb) => cb({ token: getAuthToken() || undefined }),
   });
 
   // Close the socket cleanly when the page/tab actually unloads so the server

@@ -295,8 +295,8 @@ export default function MessageComposer({
               {pickerOpen && (
                 <EmojiPicker
                   className="bottom-full left-2 mb-2"
+                  onClose={() => setPickerOpen(false)}
                   onPick={(e) => {
-                    setPickerOpen(false);
                     if (e) setText((t) => t + e);
                   }}
                 />

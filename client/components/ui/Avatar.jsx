@@ -1,5 +1,4 @@
-import { avatarColor, initials } from '../../lib/utils';
-import { cn } from '../../lib/utils';
+import { avatarColor, initials, fileURL, cn } from '../../lib/utils';
 
 export default function Avatar({ user, size = 40, showStatus = false, status, className }) {
   const name = user?.name || user?.displayName || '?';
@@ -12,7 +11,7 @@ export default function Avatar({ user, size = 40, showStatus = false, status, cl
       {avatarId ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/files/${avatarId}`}
+          src={fileURL(avatarId)}
           alt={name}
           className="h-full w-full rounded-full object-cover ring-1 ring-black/5"
           style={{ width: s, height: s }}
